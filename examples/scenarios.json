@@ -1,0 +1,115 @@
+[
+  {
+    "id": "aligned",
+    "reference": false,
+    "edits": []
+  },
+  {
+    "id": "clean",
+    "reference": true,
+    "edits": []
+  },
+  {
+    "id": "swapped",
+    "reference": true,
+    "edits": [
+      [
+        "en",
+        "€7.25",
+        "€4.50"
+      ],
+      [
+        "en",
+        "S,Leek soup,€4.50",
+        "S,Leek soup,€7.25"
+      ]
+    ]
+  },
+  {
+    "id": "unresolved",
+    "reference": false,
+    "edits": [
+      [
+        "es",
+        "14,00",
+        "13,50"
+      ]
+    ]
+  },
+  {
+    "id": "mirror",
+    "reference": false,
+    "edits": [
+      [
+        "es",
+        "14,00",
+        "13,50"
+      ],
+      [
+        "en",
+        "14.00",
+        "13.50"
+      ]
+    ]
+  },
+  {
+    "id": "stale",
+    "reference": true,
+    "edits": [
+      [
+        "es",
+        "14,00",
+        "13,50"
+      ],
+      [
+        "en",
+        "14.00",
+        "13.50"
+      ]
+    ]
+  },
+  {
+    "id": "collision",
+    "reference": true,
+    "edits": [
+      [
+        "en",
+        "L2,S",
+        "L2,L"
+      ]
+    ]
+  },
+  {
+    "id": "ambiguous",
+    "reference": true,
+    "edits": [
+      [
+        "es",
+        "6,50",
+        "6,500"
+      ]
+    ]
+  },
+  {
+    "id": "leading-zero",
+    "reference": true,
+    "edits": [
+      [
+        "en",
+        "07,U",
+        "7,U"
+      ]
+    ]
+  },
+  {
+    "id": "mislabelled",
+    "reference": true,
+    "edits": [
+      [
+        "en",
+        "Baked pear",
+        "Mushroom toast"
+      ]
+    ]
+  }
+]
