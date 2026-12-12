@@ -1,0 +1,25 @@
+{
+  "name": "menu-parity",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "sha256": "aef80047e6d1c84f81b6ee4556607aca0c7a071f5fc240ce660a3a27844fa57b",
+  "stateRoot": "sha256-ba11b5960953218251fc9c1defc07851950082edefbcbbaa242801cd57d35388",
+  "policyHash": "5193117425ca38a311831e83f98671c260bea6b1746d52b5fc6aa2d8b658ffd9",
+  "documents": {
+    "menu/authority.md": "7c9c13256ced78370b97ffa0a9c7be8717a303d03f0d1368c06273f0644114f0",
+    "menu/boundaries.md": "dd9b99c74fad1dc8f68d58f3da8b5d8b8208a023f4d2386d5b61f4c7c604d81d",
+    "menu/format.md": "00e3c358a97fdc1c08fcd1b11bca1859d4ae0bec20089d8760188236a7fa3fa2",
+    "menu/identity.md": "2f1c4df19e54930c8333e77a4a8efa42a2d7ad7ccf5c7c4f1bd2c24cf77a6df0",
+    "menu/money.md": "809ec6cbd1ad992c76b6899989ef3e7bf90a2ad48b0bc3e4206547e1134b271d",
+    "menu/ticket-aligned.md": "8df79b23929e0bb9ed42ab6209da27c4a93bc045edf5b5ddff01b1eb3555278e",
+    "menu/ticket-ambiguous.md": "b75b2a333f67f28999d4d1562e38b784cf4ead0da68119c28dab641b0c03f0e2",
+    "menu/ticket-clean.md": "30424b90437fae5b3e6e902b553e88ed0c74e2e05882b32cc0f3b12223fe24cb",
+    "menu/ticket-collision.md": "db61b9181ac3088d569ee799d9f4cc88dfeebf465c7ee8b804ceeafb36a2e44d",
+    "menu/ticket-leading-zero.md": "e2a9bf30fd00e1e041ed07095f0a4192f0929eff255735518138b8e5f7671d40",
+    "menu/ticket-mirror.md": "6cbe2e6a6d7cfe06ec2afa0b8edbd58b9c6b6777d6a239be355443235e129809",
+    "menu/ticket-mislabelled.md": "c3858ee5ca108c326e7041226a9da36aec0042c5182ab2b70a52016626896b15",
+    "menu/ticket-stale.md": "4cfb2fbddec67adc07dd5607cb1e0f89470f11d5e8d6140e4ff3c49995b0e554",
+    "menu/ticket-swapped.md": "6e61b4ec7baa87affada5c660722c8cbbabd2346c5c012a2838949cd5e538a86",
+    "menu/ticket-unresolved.md": "8ed20da6db294096f8570c76f68eb2b33b198822166b9e90dbd98f1d286cb2bf"
+  }
+}
