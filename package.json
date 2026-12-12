@@ -1,0 +1,24 @@
+{
+  "name": "menu-parity",
+  "version": "1.0.0",
+  "description": "Compare bilingual restaurant proofs by dish and portion, with reproducible Knolo receipts.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node scripts/check.mjs",
+    "build": "node scripts/build.mjs",
+    "replay": "node scripts/replay.mjs",
+    "verify": "node scripts/verify.mjs",
+    "web": "node scripts/web.mjs"
+  },
+  "devDependencies": {
+    "@knolo/cli": "6.2.11",
+    "@knolo/box": "0.1.2",
+    "@knolo/mcp": "0.2.4"
+  }
+}

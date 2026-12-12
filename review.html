@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do the prices match?</title>
+<meta name="description" content="Check each dish and portion across two menus. The totals can match even when two prices are the wrong way round.">
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--text:#142f2b;--green:#115f4f;--muted:#456560;--line:#d6e0d9;--cream:#f7f7f0;--accent:#9f3c1b}
+body{margin:0;color:var(--text);background:var(--cream);font:16px/1.49 system-ui,-apple-system,Arial,sans-serif}
+.wrap{width:min(1130px,91.6%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.top,#brand,nav,.bar,.acts,.tray,.after,.toggle,.reportFoot,.entry{display:flex;align-items:center;gap:12px}
+.top,.tray,.entry,.reportFoot{justify-content:space-between}
+.top{padding:18px 0}
+#brand{font-weight:750;letter-spacing:-.65px;font-size:21px}
+#brand a{color:inherit;text-decoration:none}
+button,select{cursor:pointer;border:1px solid #b5c8bf;background:white;padding:10px 15px;border-radius:10px;font:inherit;font-weight:650;font-size:15px;line-height:1.32;color:var(--text)}
+a{color:var(--green);font-weight:650;text-underline-offset:4px}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible,.upload:focus-within{outline:3px solid #e3971c;outline-offset:3px}
+button:hover,select:hover,.upload:hover{border-color:var(--green);background:#eef6e9}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+nav{border:1px solid #c0d0c4;border-radius:12px;padding:3px;gap:0}
+nav button{background:transparent;border:0;padding:7px 14px;font-size:14px}
+nav button[aria-pressed=true],#new,#review,.mainLink{background:var(--green);color:white;border-color:var(--green)}
+#new:hover,#review:hover,.mainLink:hover{background:#0b453b}
+.sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hero{display:grid;grid-template-columns:1fr minmax(260px,310px);gap:30px;align-items:end;margin:42px 0 28px}
+h1,h2,h3,p{margin:0}
+h1,.service h2{font:normal clamp(39px,5.15vw,69px)/1.07 Georgia,'Times New Roman',serif;letter-spacing:-.045em;margin:10px 0 14px}
+h2{font-size:clamp(23px,2.4vw,31px);letter-spacing:-.035em;line-height:1.14}
+.kicker,.mode{font-size:12px;color:var(--green);font-weight:770;letter-spacing:.105em;text-transform:uppercase}
+.intro{font-size:18px;line-height:1.45;max-width:66ch;color:var(--muted)}
+.about{display:flex;gap:13px;font-size:14px;padding:18px;background:#e6efe5;border-radius:14px;align-items:start}
+.about strong{font-size:16px}.about svg{flex-shrink:0}.about p{margin:4px 0 0;color:#315b4e}
+.bar{margin:22px 0 16px;flex-wrap:wrap}
+.bar select{max-width:100%;font-weight:500;min-width:0;padding-right:25px}
+.bar a{font-size:15px;margin-left:auto}
+.mode{display:flex;gap:8px;align-items:center}
+.mode::before{content:"";width:8px;height:8px;background:#e5a331;border-radius:100%}
+.mode.personal::before{background:var(--green)}
+.results{border:1px solid #c8d6ca;background:white;border-radius:22px;overflow:hidden;box-shadow:0 6px 21px rgba(30,60,48,.048);scroll-margin-top:14px}
+.reportHead{padding:24px 26px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;background:#133e36;color:white}
+.reportHead h2{margin:6px 0 9px}
+.reportHead .kicker{color:#ffe09f}.clear .reportHead .kicker{color:#b4f7bd}
+#narrative{color:#e8f4eb;font-size:15px;max-width:63ch}
+#summary{display:flex;gap:22px;margin:0 0 0 auto;flex-wrap:wrap}
+.total{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:85px}
+.total b{font:normal 27px/1.25 Georgia,serif;letter-spacing:-.03em;white-space:nowrap}
+.total span,.total small{font-size:13px;color:#c5e0d3}
+.total span{font-weight:620}
+#findings:empty{display:none}
+#findings{overflow-wrap:anywhere}
+.block{padding:20px 26px;border-bottom:1px dashed #c5d3c9}
+.problem{display:grid;grid-template-columns:minmax(155px,1.35fr) repeat(3,minmax(78px,1fr));gap:18px;align-items:start}
+.problem.pair{grid-template-columns:minmax(155px,1.35fr) repeat(2,minmax(102px,1fr))}
+.problem strong{font-size:17px}
+.tag{color:#a03915;font-size:14px;font-weight:bold}
+.desc{font-size:14px;color:var(--muted);margin:2px 0 0}
+.pricing{display:grid;gap:4px;font-size:14px}
+.pricing small{font-size:13px;font-weight:660;color:var(--muted)}
+.pricing button,.jump{padding:4px 0;text-align:left;background:none;border:0;color:#184d40;display:block;font-size:16px;font-weight:680;line-height:1.25}
+.pricing button span{font-size:13px;text-decoration:underline;font-weight:500;color:#396a5d;text-underline-offset:3px}
+.pricing button.wrong{color:#9e381b}.pricing button:hover,.jump:hover{background:none;color:#964924;text-decoration:underline}
+.missing{font-size:15px;font-weight:750;color:#a23a1c}
+.rule{margin-top:13px;font-size:15px;color:#613a1a;padding:8px 13px;background:#fff3dd;border-radius:8px}
+.reportFoot{padding:17px 26px;gap:20px}
+#scope{font-size:14px;color:var(--muted);max-width:68ch}
+.acts{flex-shrink:0;gap:8px;flex-wrap:wrap}
+#inputs{margin:38px 0;scroll-margin-top:21px}
+.toggle{font-size:15px;font-weight:620;gap:9px;cursor:pointer}
+.toggle input{width:19px;height:19px;accent-color:var(--green)}
+.syntax{margin:13px 0 6px;color:#365752}
+.samples{font:14px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;color:#76421b}
+details{margin:12px 0 0}summary{cursor:pointer;font-weight:660;font-size:15px;color:var(--green)}
+.rules p{font-size:15px;color:var(--muted);max-width:79ch;margin-top:8px}
+#notice:not(:empty){font-weight:600;background:#fff1cf;border-radius:10px;padding:10px;font-size:14px;margin:9px 0}
+#sheets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:19px 0 14px}
+#sheets.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sheet{background:white;border:1px solid #cad6ce;padding:13px;border-radius:15px}
+.entry{margin:0 0 12px;flex-wrap:wrap}
+.entry label:first-child{font-weight:770}
+.upload{position:relative;cursor:pointer;border:1px solid #cfdcd3;color:var(--green);padding:6px 10px;border-radius:9px;font-size:14px;font-weight:650}
+.upload input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+textarea{width:100%;min-height:196px;resize:vertical;font:13px/1.7 ui-monospace,Consolas,monospace;tab-size:2;border:1px solid #dfe7df;border-radius:9px;background:#fcfcf8;display:block;color:#163d34;padding:10px;overflow-wrap:anywhere}
+.after{gap:15px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.service{margin:44px 0 16px;background:#F7E8D0;padding:27px 30px;border-radius:18px;display:flex;justify-content:space-between;align-items:center;gap:22px}
+.service h2{font-size:clamp(27px,3vw,39px);margin:0 0 9px}
+.service p{max-width:69ch;font-size:15px}
+.mainLink{border-radius:11px;padding:13px 17px;text-decoration:none;flex-shrink:0}
+footer{padding:17px 0 40px;line-height:1.7;font-size:13px;color:var(--muted)}
+footer a{color:inherit;margin-left:10px}
+[hidden]{display:none!important}
+@media(max-width:980px){
+ .hero{grid-template-columns:1fr;gap:16px;margin:28px 0 20px}
+ .about{padding:12px 15px}.about strong,.about p{display:inline}
+ .about p{margin-left:5px}.reportHead{grid-template-columns:1fr}
+ #summary{margin:0;gap:28px}.reportFoot,.service{flex-direction:column;align-items:flex-start}
+ #sheets,#sheets.pair{grid-template-columns:1fr}.sheet textarea{min-height:156px}
+}
+@media(max-width:700px){
+ .bar{gap:10px}.bar select{width:100%}.bar a{margin-left:6px}
+ .top{padding:12px 0}#brand{font-size:19px;gap:8px}
+ .tray{align-items:flex-start;flex-direction:column;gap:9px}.toggle input{margin:0}
+ .intro{font-size:16px}.reportHead,.reportFoot,.block,.service{padding:18px}
+ .reportFoot{gap:11px}#summary{gap:18px}
+ .problem,.problem.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .problem .heading{grid-column:1/-1}.problem .pricing:nth-child(4){grid-column:1/-1}
+ .after span{display:block}.service{gap:17px}.mode{width:100%}.pricing button{font-size:15px}
+ textarea{font-size:16px}.total{min-width:59px}.total b{font-size:23px}
+}
+@media(max-width:380px){.about svg{display:none}.top nav button{padding:6px 10px}.bar button{font-size:14px}.bar a{margin-left:0}.reportHead,.reportFoot,.block{padding:14px}#summary{gap:11px}.total b{font-size:20px}.total span,.total small{font-size:12px}}
+@media print{header,.hero,.bar,#inputs,.service,footer,.acts,#more{display:none}
+ .wrap{width:100%}body{background:white;font-size:11pt}.results{border:0;box-shadow:none}.reportHead{background:white;color:#142f2b;padding:0 0 15px;border-bottom:1px solid #888;grid-template-columns:1fr}
+ .reportHead *,.total span,.total small,#narrative,.reportHead .kicker{color:#142f2b!important}#summary{margin-left:0}
+ .block{break-inside:avoid;padding:12px 0}.reportFoot{padding:18px 0}
+ .pricing button span{display:inline;text-decoration:none}
+ .results{overflow:visible}.problem{grid-template-columns:1.3fr repeat(3,1fr)}
+}</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div id="brand"><svg width="37" height="37" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#115f4f"/><path d="M12 9h18v24l-3-2-3 2-3-2-3 2-3-2-3 2Z" fill="#f3f5d0"/><path d="M16 15h10m-10 4h6m-5 5 3 3 5-6" fill="none" stroke="#15463d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu parity</div>
+<nav aria-label="Idioma / Language"><button lang="es" type="button" id="esBtn" aria-pressed="false">ES</button><button type="button" id="enBtn" lang="en" aria-pressed="false">EN</button></nav>
+</div></header>
+<main class="wrap">
+<div class="hero">
+<div><p class="kicker" data-msg="kicker"></p>
+<h1 data-msg="title"></h1>
+<p class="intro" data-msg="intro"></p></div>
+<aside class="about">
+<svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="m8 10 3 3 5-6M7 21h10m-5 0v-4"/></svg>
+<div><strong data-msg="local"></strong>
+<p data-msg="privacy"></p></div></aside>
+</div>
+<div class="bar" id="bar"><span class="mode" id="mode"></span><label for="scenario" class="sr" data-msg="examples"></label>
+<select id="scenario"></select><button id="new" type="button" data-msg="start"></button><a href="#inputs" id="editLink" data-msg="viewData"></a></div>
+<section class="results" aria-labelledby="outcome">
+<div class="reportHead">
+<div><span id="statusLabel" class="kicker"></span><h2 id="outcome" aria-live="polite"></h2>
+<p id="narrative"></p></div>
+<div id="summary"></div>
+</div>
+<div id="findings"></div>
+<div class="reportFoot"><p id="scope" data-msg="scope"></p><div class="acts"><button id="save" type="button" data-msg="save"></button><button id="print" type="button" data-msg="print"></button></div></div>
+</section>
+<section id="inputs" aria-labelledby="dataTitle">
+<div class="tray"><h2 id="dataTitle" data-msg="dataTitle"></h2><label class="toggle"><input id="master" type="checkbox" checked><span data-msg="reference"></span></label></div>
+<p class="syntax" data-msg="syntax"></p>
+<div class="samples" data-msg="exampleline"></div>
+<details id="format"><summary data-msg="how"></summary>
+<div class="rules"><p data-msg="paste"></p><p data-msg="price"></p><p data-msg="limit"></p></div></details>
+<p id="notice" role="status"></p>
+<div id="sheets"></div>
+<div class="after"><button id="review" type="button" data-msg="toReport"></button><span data-msg="refresh"></span></div>
+</section>
+
+</main>
+<footer class="wrap"><span data-msg="footer"></span></footer>
+<script>
+// Compare the numeric prices of explicitly identified menu items.
+// Each source uses a single delimiter and an optional four-column header.
+const LIMIT = 5000
+const ID = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,40}$/
+const headerPattern = /^(code|codigo|id)\|(size|portion|porcion|tamano|racion)\|(name|dish|nombre|plato)\|(price|precio|eur)$/
+const collate = (a,b) => a<b ? -1 : a>b ? 1 : 0
+const invalidChars = /[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/
+
+function cents(value) {
+  if(typeof value !== 'string') return null
+  const m = /^(?:(€|EUR)[\s\u00a0]*)?([0-9]{1,6})(?:[,.]([0-9]{1,2}))?(?:[\s\u00a0]*(€|EUR))?$/i.exec(value.trim())
+  if(!m || (m[1] && m[4])) return null
+  return Number(m[2])*100 + Number((m[3] || '').padEnd(2,'0'))
+}
+
+// One physical line per dish. Newlines inside quotes are deliberately unsupported.
+function fields(line, delimiter) {
+  const out=[]
+  let part='', quoted=false, ended=false
+  for(let i=0;i<line.length;i++){
+    const ch=line[i]
+    if(quoted){
+      if(ch==='"' && line[i+1]==='"'){ part+='"';i++ }
+      else if(ch==='"'){ quoted=false;ended=true }
+      else part+=ch
+    }else if(ch===delimiter){
+      out.push(part.trim())
+      part='';ended=false
+    }else if(ended){
+      if(ch.trim()) return null
+    }else if(ch==='"'){
+      if(part.trim())return null
+      quoted=true;part=''
+    }else part+=ch
+  }
+  if(quoted)return null
+  out.push(part.trim())
+  return out.length===4?out:null
+}
+function detect(line) {
+  const options=['\t',';','|',','].filter(sep=>fields(line,sep))
+  return options.length===1 ? options[0] : null
+}
+function header(row){
+  const key=row.join('|').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  return headerPattern.test(key)
+}
+function readProof(source) {
+  const errors=[], rows=[]
+  const fail=(line,reason)=>errors.push({line,reason})
+  if(typeof source!=='string'||source.length>1024*1024) return {rows,errors:[{line:0,reason:'INPUT_LIMIT'}]}
+  const lines=source.replace(/^\uFEFF/,'').split(/\r\n?|\n/)
+  let sep=null, seen=0
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i], number=i+1
+    if(!line.trim())continue
+    if(++seen>LIMIT+1){fail(number,'ROW_LIMIT');break}
+    if(line.length>1024){fail(number,'ROW_LIMIT_CHARS');continue}
+    if(invalidChars.test(line)){fail(number,'CONTROL');continue}
+    if(!sep)sep=detect(line)
+    const row=sep&&fields(line,sep)
+    if(!row){fail(number,'FOUR_FIELDS');continue}
+    if(seen===1&&header(row))continue
+    const [code,portion,name,price]=row,amount=cents(price)
+    if(!ID.test(code)){fail(number,'CODE');continue}
+    if(!ID.test(portion)){fail(number,'PORTION');continue}
+    if(!name||name.length>240||name.includes('\t')){fail(number,'NAME');continue}
+    if(amount===null){fail(number,'PRICE');continue}
+    if(rows.length===LIMIT){fail(number,'ROW_LIMIT');break}
+    rows.push({line:number,code,portion,name,cents:amount})
+  }
+  if(!rows.length&&!errors.length)fail(0,'EMPTY')
+  return {rows,errors}
+}
+const keyOf=r=>r.code+'|'+r.portion
+function index(rows){
+  const map=new Map()
+  for(const row of rows){
+    const k=keyOf(row)
+    if(!map.has(k))map.set(k,[])
+    map.get(k).push(row)
+  }
+  return map
+}
+function compare(es,en,approved) {
+  const reference=approved!==undefined
+  const sources={es:readProof(es),en:readProof(en)}
+  if(reference)sources.approved=readProof(approved)
+  const sides=Object.keys(sources)
+  const errors=sides.flatMap(side=>sources[side].errors.map(item=>({side,...item})))
+  const counts={}, totals={}
+  for(const side of sides){
+    const table=sources[side]
+    counts[side]=table.rows.length
+    totals[side]=table.errors.length ? null : table.rows.reduce((s,x)=>s+x.cents,0)
+  }
+  const base={reference,counts,totals,errors}
+  // A partial parse could invent missing rows. Stop before offering changes.
+  if(errors.length)return {...base,status:'INVALID',issues:[],matches:0,keys:null}
+  const indices=sides.map(side=>index(sources[side].rows))
+  const keys=[...new Set(indices.flatMap(m=>[...m.keys()]))].sort(collate)
+  const issues=[]
+  let matches=0
+  for(const key of keys){
+    const values=indices.map(index=>index.get(key)||[])
+    const cells=Object.fromEntries(sides.map((s,i)=>[s,values[i]]))
+    const [esRows,enRows,masterRows]=values
+    const repeated=sides.filter((_,i)=>values[i].length>1)
+    const missing=sides.filter((_,i)=>values[i].length===0)
+    const display={key,cells}
+    if(repeated.length||missing.length){
+      issues.push({...display,kind:'STRUCTURE',repeated,missing})
+      continue
+    }
+    const a=esRows[0].cents,b=enRows[0].cents
+    if(reference){
+      const truth=masterRows[0].cents
+      if(a!==truth || b!==truth){
+        const fix=['es','en'].filter((_,i)=>values[i][0].cents!==truth)
+        issues.push({...display,kind:a===b?'STALE':'PRICE',fix,approvedCents:truth})
+        continue
+      }
+    }else if(a!==b){
+      issues.push({...display,kind:'DISAGREE'})
+      continue
+    }
+    matches++
+  }
+  const status=issues.length?'HOLD':reference?'MATCH':'ALIGNED'
+  return {...base,status,issues,matches,keys:keys.length}
+}
+const defaultLang='en'
+const words={"en":{"kicker":"Euro prices · ES / EN","title":"Do the prices match?","intro":"Check each dish and portion across two menus. The totals can match even when two prices are the wrong way round.","local":"Your files stay here.","privacy":"Data stays in this browser and is lost when you close the page. Save the report if you need it.","examples":"Try a sample","example":"Sample","personal":"Your data","start":"Use my menus","viewData":"See the lists ↓","scope":"Check names and ingredients separately. This report only compares codes, portions and prices. Totals are a check on the rows.","save":"CSV report","print":"Print","dataTitle":"Price lists","reference":"Check against an approved tariff","syntax":"Paste four columns per row. Use the same code and size in every language. Write U for the size if there is only one portion.","exampleline":"code ; portion ; dish ; price    →    L2;S;Leek soup;€4.50","how":"How to paste or open a file","paste":"Copy from a spreadsheet or open a CSV, TSV or TXT file in UTF-8. Use one separator per file. Choose tabs, semicolons, pipes or commas. Put double quotes around any name or price containing the separator. Use one line per item.","price":"Enter euros with up to two decimal places. Use either a comma or a point. Omit thousands separators. Codes and portion IDs preserve letter case and leading zeros. Use ASCII letters, digits, dot, slash, hyphen or underscore, starting with a letter or digit.","limit":"Up to 5,000 dish rows per list. If you have a tariff, check that it is current and uses the same service period, codes and sizes. Prices can match even when a translation is wrong.","toReport":"View results ↑","refresh":"The comparison updates as you type.","footer":"Menu price checker · Works offline.","newData":"Load an example…","load":"Open CSV","empty":"Paste four columns here","names":{"es":"Spanish","en":"English","approved":"Tariff"},"referenceTitle":"Approved tariff","out":"Price check","more":"Show 30 more","labels":{"aligned":"Two matching menus without a tariff","clean":"Reordered, matching proofs","swapped":"Two portions with swapped prices","unresolved":"Different prices without a tariff","mirror":"Two matching proofs, no authority","stale":"Two menus with the same old price","collision":"One portion repeated, another missing","ambiguous":"An amount with three decimal places","leading-zero":"A code loses its leading zero","mislabelled":"Right price, wrong label"},"rename":"This example deliberately has an incorrect dish name. The price check does not verify translation.","actual":"Report for your inputs","sample":"Sample report","HOLD":"{n} keys need review","single":"One key needs review","MATCH":"Prices match the tariff","ALIGNED":"The two menus agree","INVALID":"Check the format","inputWait":"Add the lists to start","missingData":"Paste one menu in Spanish and one in English. A reference tariff is optional.","allGood":"All {n} keys have one matching price across the three lists.","twoGood":"All {n} keys agree. Without an approved tariff, we cannot tell whether these prices are current.","diff":"{k} of {n} keys match. Select a price to jump to its source row.","diffEqual":"The sums match, but only {k} of the {n} keys have matching prices and portions.","bad":"Fix the indicated rows before comparing. There are no price suggestions while any list is incomplete.","line":"Line","rows":"rows","miss":"Missing","why":{"PRICE":"Price mismatch","STALE":"Both menus differ from the tariff","DISAGREE":"No authoritative price","STRUCTURE":"Missing or duplicate portion"},"fix":"Check {s} against the approved price of {p}.","two":"Ask the restaurant to confirm. Neither translation takes precedence.","structure":"Each combination of code and portion must appear exactly once in every list.","missing":"Missing from","repeat":"Repeated in","badRows":{"INPUT_LIMIT":"Too much text in the list.","ROW_LIMIT":"Limit of 5,000 dishes.","ROW_LIMIT_CHARS":"Line is too long.","CONTROL":"Remove control characters.","FOUR_FIELDS":"Use four columns with one consistent separator.","CODE":"Empty or invalid code. Use 1 to 41 characters.","PORTION":"Missing or invalid size. Use U for a single portion.","NAME":"Name is empty or over 240 characters long.","PRICE":"Enter euros without thousands separators and with up to two decimal places.","EMPTY":"This list is empty."},"confirm":"This will replace the lists you edited. Continue?","filefail":"Could not read the file. Use UTF-8 text up to 1 MB.","missingLink":"Go to inputs","size":"Portion","code":"Code","side":"List","reason":"Review","current":"Price in cents","expected":"Tariff in cents","and":"and","jump":"Jump to line","matchrow":"Matching price","csvtip":"Import code and portion as text to keep leading zeros when you open the CSV. Amounts are in cents.","fillMaster":"Paste both menus and the approved tariff, or untick the tariff option if it is unavailable."},"es":{"kicker":"Precios en euros · ES / EN","title":"¿Coinciden los precios?","intro":"Compara el precio de cada plato y cada tamaño en dos cartas. Una suma idéntica puede ocultar un cruce de precios.","local":"Tus archivos se quedan aquí.","privacy":"Los datos se procesan en tu navegador y se pierden al cerrar. Guarda el informe si lo necesitas.","examples":"Probar un ejemplo","example":"Ejemplo","personal":"Tus datos","start":"Usar mis cartas","viewData":"Ver las listas ↓","scope":"Revisa aparte los nombres y los ingredientes. Este informe solo compara códigos, tamaños e importes. La suma sirve para comprobar las filas.","save":"Informe CSV","print":"Imprimir","dataTitle":"Listas de precios","reference":"Comparar con la tarifa aprobada","syntax":"Pega cuatro columnas por fila. Usa el mismo código y tamaño en todos los idiomas. Para un tamaño único, escribe U.","exampleline":"código ; tamaño ; plato ; precio    →    L2;S;Crema de puerro;4,50 €","how":"Cómo pegar datos o abrir un archivo","paste":"Copia desde una hoja de cálculo o abre un CSV, TSV o TXT en UTF-8. Cada lista admite un separador entre tabulación, punto y coma, barra vertical o coma. Si un nombre o un precio contiene ese separador, ponlo entre comillas dobles. Una fila por línea.","price":"Se admiten euros y hasta dos decimales, con coma o punto. No uses separadores de miles. El código y el tamaño distinguen mayúsculas y ceros iniciales. Pueden incluir letras sin tilde, números, punto, barra, guion y guion bajo, empezando por letra o número.","limit":"Límite de 5.000 platos por lista. Si añades una tarifa, confirma que está vigente y usa los mismos códigos, tamaños y periodo. Una traducción puede ser incorrecta aunque coincidan todos los precios.","toReport":"Ver resultado ↑","refresh":"La comparación se actualiza al escribir.","footer":"Comparador de precios de cartas · Funciona sin conexión.","newData":"Cambiar de ejemplo…","load":"Abrir CSV","empty":"Pega aquí las cuatro columnas","names":{"es":"Español","en":"Inglés","approved":"Tarifa"},"referenceTitle":"Tarifa aprobada","out":"Control de precios","more":"Ver 30 más","labels":{"aligned":"Dos cartas iguales, sin tarifa","clean":"Cartas reordenadas, todo coincide","swapped":"Dos tamaños con el precio cambiado","unresolved":"Precios distintos sin tarifa","mirror":"Dos cartas iguales sin referencia externa","stale":"Dos cartas con el mismo precio antiguo","collision":"Una ración duplicada y otra ausente","ambiguous":"Un importe con tres decimales","leading-zero":"Un código pierde su cero inicial","mislabelled":"Mismo precio, nombre incorrecto"},"rename":"Este ejemplo tiene un nombre incorrecto a propósito. El control de precios no verifica las traducciones.","actual":"Informe de tus datos","sample":"Informe de ejemplo","HOLD":"{n} referencias para revisar","single":"Una referencia para revisar","MATCH":"Los precios coinciden con la tarifa","ALIGNED":"Las cartas coinciden entre sí","INVALID":"Revisa el formato","inputWait":"Añade las listas para empezar","missingData":"Pega una lista en español y otra en inglés. La tarifa de referencia es opcional.","allGood":"Las {n} referencias tienen un precio único e igual en las tres listas.","twoGood":"Coinciden las {n} referencias. Sin una tarifa aprobada no se puede confirmar si los importes son los vigentes.","diff":"Coinciden {k} de {n} referencias. Pulsa sobre un precio para ir a su fila.","diffEqual":"Las sumas coinciden, pero solo {k} de las {n} referencias tienen los mismos datos de precio y tamaño.","bad":"Corrige las filas indicadas antes de comparar. No se proponen cambios con una lista incompleta.","line":"Fila","rows":"filas","miss":"Falta","why":{"PRICE":"Precio diferente","STALE":"Ambas cartas difieren de la tarifa","DISAGREE":"Falta una referencia de precio","STRUCTURE":"Falta o sobra una ración"},"fix":"Compara {s} con la tarifa. El importe de referencia es {p}.","two":"Pide al local que confirme el importe. Ningún idioma tiene prioridad.","structure":"Comprueba que cada combinación de código y tamaño aparezca una sola vez en cada lista.","missing":"No figura en","repeat":"Se repite en","badRows":{"INPUT_LIMIT":"La lista supera el límite de texto.","ROW_LIMIT":"Se admiten hasta 5.000 filas de datos.","ROW_LIMIT_CHARS":"La línea es demasiado larga.","CONTROL":"Quita los caracteres de control.","FOUR_FIELDS":"Se esperan cuatro columnas con el mismo separador.","CODE":"Código vacío o no válido. Usa de 1 a 41 caracteres.","PORTION":"Tamaño vacío o no válido. Usa U para un tamaño único.","NAME":"Nombre vacío o de más de 240 caracteres.","PRICE":"Usa un precio en euros sin miles y con dos decimales como máximo.","EMPTY":"La lista está vacía."},"confirm":"Se reemplazarán las listas que has editado. ¿Quieres continuar?","filefail":"No he podido leer el archivo. Usa texto UTF-8 de hasta 1 MB.","missingLink":"Ir a los datos","size":"Tamaño","code":"Código","side":"Lista","reason":"Revisión","current":"Precio en céntimos","expected":"Tarifa en céntimos","and":"y","jump":"Ir a la fila","matchrow":"Precio coincidente","csvtip":"Al abrir el CSV, importa el código y el tamaño como texto para conservar los ceros iniciales. Los importes se expresan en céntimos.","fillMaster":"Pega las dos cartas y la tarifa de referencia o desmarca la tarifa si todavía no la tienes."}}
+const tickets={"aligned":{"es":"código;porción;plato;precio\nL2;S;Crema de puerro;4,50 €\nL2;L;Crema de puerro;7,25 €\n07;U;Tostada de setas;6,50 €\nR4;U;Arroz de verduras;14,00 €\nP8;U;Pera al horno;5,00 €\nT2;U;Té con menta;2,75 €","en":"code,portion,dish,price\n07,U,Mushroom toast,€6.50\nL2,L,Leek soup,€7.25\nL2,S,Leek soup,€4.50\nT2,U,Mint tea,€2.75\nR4,U,Vegetable rice,€14.00\nP8,U,Baked pear,€5.00"},"clean":{"es":"código;porción;plato;precio\nL2;S;Crema de puerro;4,50 €\nL2;L;Crema de puerro;7,25 €\n07;U;Tostada de setas;6,50 €\nR4;U;Arroz de verduras;14,00 €\nP8;U;Pera al horno;5,00 €\nT2;U;Té con menta;2,75 €","en":"code,portion,dish,price\n07,U,Mushroom toast,€6.50\nL2,L,Leek soup,€7.25\nL2,S,Leek soup,€4.50\nT2,U,Mint tea,€2.75\nR4,U,Vegetable rice,€14.00\nP8,U,Baked pear,€5.00","approved":"id|size|name|eur\n07|U|Tostada|6.50\nL2|L|Crema grande|7.25\nL2|S|Crema pequeña|4.50\nP8|U|Pera|5.00\nR4|U|Arroz|14.00\nT2|U|Té|2.75"},"swapped":{"es":"código;porción;plato;precio\nL2;S;Crema de puerro;4,50 €\nL2;L;Crema de puerro;7,25 €\n07;U;Tostada de setas;6,50 €\nR4;U;Arroz de verduras;14,00 €\nP8;U;Pera al horno;5,00 €\nT2;U;Té con menta;2,75 €","en":"code,portion,dish,price\n07,U,Mushroom toast,€6.50\nL2,L,Leek soup,€4.50\nL2,S,Leek soup,€7.25\nT2,U,Mint tea,€2.75\nR4,U,Vegetable rice,€14.00\nP8,U,Baked pear,€5.00","approved":"id|size|name|eur\n07|U|Tostada|6.50\nL2|L|Crema grande|7.25\nL2|S|Crema pequeña|4.50\nP8|U|Pera|5.00\nR4|U|Arroz|14.00\nT2|U|Té|2.75"},"unresolved":{"es":"código;porción;plato;precio\nL2;S;Crema de puerro;4,50 €\nL2;L;Crema de puerro;7,25 €\n07;U;Tostada de setas;6,50 €\nR4;U;Arroz de verduras;13,50 €\nP8;U;Pera al horno;5,00 €\nT2;U;Té con menta;2,75 €","en":"code,portion,dish,price\n07,U,Mushroom toast,€6.50\nL2,L,Leek soup,€7.25\nL2,S,Leek soup,€4.50\nT2,U,Mint tea,€2.75\nR4,U,Vegetable rice,€14.00\nP8,U,Baked pear,€5.00"},"mirror":{"es":"código;porción;plato;precio\nL2;S;Crema de puerro;4,50 €\nL2;L;Crema de puerro;7,25 €\n07;U;Tostada de setas;6,50 €\nR4;U;Arroz de verduras;13,50 €\nP8;U;Pera al horno;5,00 €\nT2;U;Té con menta;2,75 €","en":"code,portion,dish,price\n07,U,Mushroom toast,€6.50\nL2,L,Leek soup,€7.25\nL2,S,Leek soup,€4.50\nT2,U,Mint tea,€2.75\nR4,U,Vegetable rice,€13.50\nP8,U,Baked pear,€5.00"},"stale":{"es":"código;porción;plato;precio\nL2;S;Crema de puerro;4,50 €\nL2;L;Crema de puerro;7,25 €\n07;U;Tostada de setas;6,50 €\nR4;U;Arroz de verduras;13,50 €\nP8;U;Pera al horno;5,00 €\nT2;U;Té con menta;2,75 €","en":"code,portion,dish,price\n07,U,Mushroom toast,€6.50\nL2,L,Leek soup,€7.25\nL2,S,Leek soup,€4.50\nT2,U,Mint tea,€2.75\nR4,U,Vegetable rice,€13.50\nP8,U,Baked pear,€5.00","approved":"id|size|name|eur\n07|U|Tostada|6.50\nL2|L|Crema grande|7.25\nL2|S|Crema pequeña|4.50\nP8|U|Pera|5.00\nR4|U|Arroz|14.00\nT2|U|Té|2.75"},"collision":{"es":"código;porción;plato;precio\nL2;S;Crema de puerro;4,50 €\nL2;L;Crema de puerro;7,25 €\n07;U;Tostada de setas;6,50 €\nR4;U;Arroz de verduras;14,00 €\nP8;U;Pera al horno;5,00 €\nT2;U;Té con menta;2,75 €","en":"code,portion,dish,price\n07,U,Mushroom toast,€6.50\nL2,L,Leek soup,€7.25\nL2,L,Leek soup,€4.50\nT2,U,Mint tea,€2.75\nR4,U,Vegetable rice,€14.00\nP8,U,Baked pear,€5.00","approved":"id|size|name|eur\n07|U|Tostada|6.50\nL2|L|Crema grande|7.25\nL2|S|Crema pequeña|4.50\nP8|U|Pera|5.00\nR4|U|Arroz|14.00\nT2|U|Té|2.75"},"ambiguous":{"es":"código;porción;plato;precio\nL2;S;Crema de puerro;4,50 €\nL2;L;Crema de puerro;7,25 €\n07;U;Tostada de setas;6,500 €\nR4;U;Arroz de verduras;14,00 €\nP8;U;Pera al horno;5,00 €\nT2;U;Té con menta;2,75 €","en":"code,portion,dish,price\n07,U,Mushroom toast,€6.50\nL2,L,Leek soup,€7.25\nL2,S,Leek soup,€4.50\nT2,U,Mint tea,€2.75\nR4,U,Vegetable rice,€14.00\nP8,U,Baked pear,€5.00","approved":"id|size|name|eur\n07|U|Tostada|6.50\nL2|L|Crema grande|7.25\nL2|S|Crema pequeña|4.50\nP8|U|Pera|5.00\nR4|U|Arroz|14.00\nT2|U|Té|2.75"},"leading-zero":{"es":"código;porción;plato;precio\nL2;S;Crema de puerro;4,50 €\nL2;L;Crema de puerro;7,25 €\n07;U;Tostada de setas;6,50 €\nR4;U;Arroz de verduras;14,00 €\nP8;U;Pera al horno;5,00 €\nT2;U;Té con menta;2,75 €","en":"code,portion,dish,price\n7,U,Mushroom toast,€6.50\nL2,L,Leek soup,€7.25\nL2,S,Leek soup,€4.50\nT2,U,Mint tea,€2.75\nR4,U,Vegetable rice,€14.00\nP8,U,Baked pear,€5.00","approved":"id|size|name|eur\n07|U|Tostada|6.50\nL2|L|Crema grande|7.25\nL2|S|Crema pequeña|4.50\nP8|U|Pera|5.00\nR4|U|Arroz|14.00\nT2|U|Té|2.75"},"mislabelled":{"es":"código;porción;plato;precio\nL2;S;Crema de puerro;4,50 €\nL2;L;Crema de puerro;7,25 €\n07;U;Tostada de setas;6,50 €\nR4;U;Arroz de verduras;14,00 €\nP8;U;Pera al horno;5,00 €\nT2;U;Té con menta;2,75 €","en":"code,portion,dish,price\n07,U,Mushroom toast,€6.50\nL2,L,Leek soup,€7.25\nL2,S,Leek soup,€4.50\nT2,U,Mint tea,€2.75\nR4,U,Vegetable rice,€14.00\nP8,U,Mushroom toast,€5.00","approved":"id|size|name|eur\n07|U|Tostada|6.50\nL2|L|Crema grande|7.25\nL2|S|Crema pequeña|4.50\nP8|U|Pera|5.00\nR4|U|Arroz|14.00\nT2|U|Té|2.75"}}
+const get=id=>document.getElementById(id)
+const sides=['es','en','approved']
+let lang=['#es','#en'].includes(location.hash)?location.hash.slice(1):defaultLang
+let t=words[lang],sample='swapped',dirty=false,delay=0,limit=30,snapshot=null,epoch=0
+const el=(tag,cl,text)=>{
+  const item=document.createElement(tag)
+  if(cl)item.className=cl
+  if(text!==undefined)item.textContent=text
+  return item
+}
+const fmt=(text,parts)=>text.replace(/\{(\w+)\}/g,(m,k)=>parts[k]??m)
+const price=n=>n===null?'—':(lang==='es'?(n/100).toFixed(2).replace('.',',')+'\u00a0€':'€'+(n/100).toFixed(2))
+const sheet=side=>get('sheet-'+side)
+const input=side=>get('data-'+side)
+const included=()=>get('master').checked?sides:sides.slice(0,2)
+
+function jump(side,line){
+  const area=input(side), rows=area.value.split('\n')
+  const before=rows.slice(0,Math.max(0,line-1))
+  const offset=before.length?before.join('\n').length+1:0
+  area.focus()
+  area.setSelectionRange(offset,offset+(rows[Math.max(0,line-1)]||'').length)
+  const lh=parseFloat(getComputedStyle(area).lineHeight)||21
+  area.scrollTop=Math.max(0,(line-3)*lh)
+  area.scrollIntoView({block:'center'})
+}
+
+function construct(){
+  for(const side of sides){
+    const sec=el('div','sheet');sec.id='sheet-'+side
+    const title=el('div','entry'),label=el('label'),area=el('textarea')
+    label.id='name-'+side
+    const open=el('label','upload'),caption=el('span'),file=el('input')
+    caption.id='open-'+side
+    file.type='file';file.accept='.csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain'
+    file.onchange=async e=>{
+      const selected=e.target.files?.[0]
+      e.target.value=''
+      if(!selected)return
+      const rev=epoch
+      try{
+        if(selected.size>1048576)throw Error()
+        const text=new TextDecoder('utf-8',{fatal:true}).decode(await selected.arrayBuffer())
+        if(epoch!==rev)return
+        area.value=text
+        change()
+      }catch{get('notice').textContent=t.filefail}
+    }
+    open.append(caption,file)
+    area.id='data-'+side;area.spellcheck=false;area.autocomplete='off'
+    area.wrap='off'
+    area.setAttribute('autocapitalize','off');area.setAttribute('autocorrect','off')
+    label.htmlFor=area.id
+    area.oninput=change
+    title.append(label,open)
+    sec.append(title,area)
+    get('sheets').append(sec)
+  }
+}
+function translate(){
+  t=words[lang]
+  document.documentElement.lang=lang
+  document.title=t.title+' · '+get('brand').textContent.trim()
+  for(const node of document.querySelectorAll('[data-msg]'))node.textContent=t[node.dataset.msg]
+  for(const k of ['en','es'])get(k+'Btn').setAttribute('aria-pressed',String(lang===k))
+  const selector=get('scenario')
+  selector.replaceChildren()
+  const placeholder=el('option','',t.newData);placeholder.disabled=true;placeholder.value=''
+  selector.append(placeholder)
+  for(const id of Object.keys(tickets)){
+    const opt=el('option','',t.labels[id])
+    opt.value=id
+    selector.append(opt)
+  }
+  for(const side of sides){
+    get('name-'+side).textContent=side==='approved'?t.referenceTitle:t.names[side]
+    get('open-'+side).textContent=t.load
+    sheet(side).querySelector('input[type=file]').setAttribute('aria-label',t.load+' · '+t.names[side])
+    input(side).placeholder=t.empty
+  }
+  update()
+}
+function loadExample(id){
+  if(dirty&&!confirm(t.confirm)){get('scenario').value=sample;return}
+  epoch++
+  dirty=false;sample=id;limit=30
+  const dataset=tickets[id]||{}
+  for(const side of sides)input(side).value=dataset[side]||''
+  get('master').checked=Boolean(dataset.approved)
+  get('notice').textContent=''
+  update()
+  if(!id){input('es').focus();get('inputs').scrollIntoView()}
+}
+function change(){
+  epoch++
+  dirty=true;sample='';limit=30
+  get('notice').textContent=''
+  get('save').disabled=get('print').disabled=true
+  clearTimeout(delay)
+  delay=setTimeout(update,160)
+}
+function update(){
+  clearTimeout(delay)
+  const approved=get('master').checked
+  sheet('approved').hidden=!approved
+  get('sheets').classList.toggle('pair',!approved)
+  get('mode').textContent=sample?t.example:t.personal
+  get('mode').classList.toggle('personal',!sample)
+  get('scenario').value=sample
+  const es=input('es').value,en=input('en').value
+  const ready=!!(es.trim()&&en.trim()&&(!approved||input('approved').value.trim()))
+  snapshot=ready?compare(es,en,approved?input('approved').value:undefined):null
+  render()
+}
+
+function errorBox(e){
+  const block=el('div','block')
+  const link=el('button','jump',t.names[e.side]+(e.line?' · '+t.line+' '+e.line:'')+' ↗')
+  link.onclick=()=>jump(e.side,e.line)
+  block.append(link,el('div','desc',t.badRows[e.reason]))
+  return block
+}
+
+function finding(item){
+  const box=el('div','block'),parts=el('div','problem'+(snapshot.reference?'':' pair'))
+  const header=el('div','heading')
+  header.append(el('div','tag',t.why[item.kind]),el('strong','',item.key.replace('|',' · ')))
+  const labels=[...new Set(Object.values(item.cells).flat().map(x=>x.name))]
+  header.append(el('p','desc',labels.slice(0,3).join(' / ')+(labels.length>3?' …':'')))
+  parts.append(header)
+  for(const side of included()){
+    const data=el('div','pricing')
+    data.append(el('small','',t.names[side]))
+    const rows=item.cells[side]
+    if(!rows.length)data.append(el('span','missing',t.miss))
+    for(const row of rows.slice(0,4)){
+      const button=el('button',item.fix?.includes(side)?'wrong':'',price(row.cents)+' ')
+      button.append(el('span','',t.line+' '+row.line+' ↗'))
+      button.onclick=()=>jump(side,row.line)
+      data.append(button)
+    }
+    if(rows.length>4)data.append(el('small','',rows.length+' '+t.rows))
+    parts.append(data)
+  }
+  let msg=''
+  const names=keys=>keys.map(k=>t.names[k]).join(' '+t.and+' ')
+  if(item.kind==='STRUCTURE'){
+    if(item.missing.length)msg+=t.missing+' · '+names(item.missing)+'. '
+    if(item.repeated.length)msg+=t.repeat+' · '+names(item.repeated)+'. '
+    msg+=t.structure
+  }else if(item.kind==='DISAGREE')msg=t.two
+  else msg=fmt(t.fix,{s:names(item.fix),p:price(item.approvedCents)})
+  box.append(parts,el('p','rule',msg))
+  return box
+}
+function render(){
+  const data=snapshot
+  const results=document.querySelector('.results')
+  const list=get('findings'),summary=get('summary')
+  list.replaceChildren();summary.replaceChildren()
+  get('statusLabel').textContent=sample?t.sample:t.actual
+  results.classList.toggle('clear',!!data&&['ALIGNED','MATCH'].includes(data.status))
+  get('save').disabled=!data
+  get('print').disabled=!data
+  if(!data){
+    get('outcome').textContent=t.inputWait
+    get('narrative').textContent=get('master').checked?t.fillMaster:t.missingData
+    return
+  }
+  const bad=data.status==='INVALID'
+  const issues=bad?data.errors:data.issues
+  const equal=new Set(Object.values(data.totals)).size===1
+  const n=issues.length
+  get('outcome').textContent=data.status==='HOLD'&&n===1?t.single:fmt(t[data.status],{n})
+  let desc=bad?t.bad:n?(equal?t.diffEqual:t.diff):data.reference?t.allGood:t.twoGood
+  if(sample==='mislabelled')desc=t.rename
+  get('narrative').textContent=fmt(desc,{n:data.keys,k:data.matches})
+  for(const side of included()){
+    const total=el('div','total')
+    total.append(el('span','',t.names[side]),el('b','',price(data.totals[side])),el('small','',bad&&data.totals[side]===null?'—':data.counts[side]+' '+t.rows))
+    summary.append(total)
+  }
+  const shown=issues.slice(0,limit)
+  for(const item of shown)list.append(bad?errorBox(item):finding(item))
+  if(issues.length>limit){
+    const more=el('button','',t.more+' ('+(issues.length-limit)+')')
+    more.id='more';more.onclick=()=>{limit+=30;render()}
+    list.append(more)
+  }
+}
+function reportRows(){
+  const data=snapshot
+  if(!data)return []
+  const result=[[t.out,t.side,t.line,t.code,t.size,t.current,t.expected,t.reason]]
+  if(data.status==='INVALID'){
+    for(const e of data.errors)result.push([data.status,t.names[e.side],e.line||'','','','','',t.badRows[e.reason]])
+    return result
+  }
+  const byKey=new Map(data.issues.map(x=>[x.key,x]))
+  const truth=data.reference?new Map(readProof(input('approved').value).rows.map(r=>[keyOf(r),r.cents])):null
+  for(const s of included()){
+    for(const row of readProof(input(s).value).rows){
+      const k=keyOf(row),item=byKey.get(k)
+      const expected=item?.kind==='STRUCTURE'?'':truth?.get(k)??''
+      const msg=!item?t.matchrow:item.kind==='STRUCTURE'&&item.repeated.includes(s)?t.repeat:item.kind==='PRICE'&&!item.fix.includes(s)?t.matchrow:t.why[item.kind]
+      result.push([data.status,t.names[s],row.line,row.code,row.portion,row.cents,expected,msg])
+    }
+    for(const item of data.issues){
+      if(item.missing?.includes(s)){
+        const [code,portion]=item.key.split('|')
+        result.push([data.status,t.names[s],'',code,portion,'','',t.miss])
+      }
+    }
+  }
+  return result
+}
+function exportCsv(){
+  if(!snapshot)return
+  const quote=value=>'"'+String(value).replaceAll('"','""')+'"'
+  const text=reportRows().map(r=>r.map(quote).join(lang==='es'?';':',')).join('\r\n')
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+text+'\r\n'],{type:'text/csv;charset=utf-8'}))
+  a.download=(sample?'demo-':'')+'menu-'+snapshot.status.toLowerCase()+'.csv'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),20000)
+  get('notice').textContent=t.csvtip
+}
+function showEverything(){
+  if(!snapshot)return
+  limit=Infinity
+  render()
+}
+get('save').onclick=exportCsv
+get('print').onclick=()=>{showEverything();window.print()}
+window.addEventListener('beforeprint',()=>{update();showEverything()})
+window.addEventListener('afterprint',()=>{limit=30;render()})
+get('review').onclick=()=>{update();document.querySelector('.results').scrollIntoView()}
+get('master').onchange=()=>{change();update()}
+get('new').onclick=()=>loadExample('')
+get('scenario').onchange=e=>loadExample(e.target.value)
+for(const name of ['es','en'])get(name+'Btn').onclick=()=>{lang=name;translate()}
+construct()
+loadExample('swapped')
+translate()
+</script>
+</body></html>
